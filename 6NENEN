@@ -2121,7 +2121,7 @@ function Menghub:Window(GuiConfig)
     MakeDraggable(Top, DropShadowHolder)
 
     local KeybindEntries = {}
-    local KeybindListVisible = true
+    local KeybindListVisible = false
 
     local KeybindListGui = Instance.new("ScreenGui")
     KeybindListGui.Name = "MengHubKeybindList"
