@@ -3706,10 +3706,8 @@ function Menghub:Window(GuiConfig)
                         and ("Color_" .. ToggleConfig.Title)
                         or ("Color_" .. ToggleConfig.Title .. "_" .. tostring(cpId))
 
-                    local defaultColor = cpCfg.Default or Color3.fromRGB(255, 255, 255)
-                    local defaultAlpha = cpCfg.Transparency or 0
-                    local cpColor = defaultColor
-                    local cpAlpha = defaultAlpha
+                    local cpColor = cpCfg.Default or Color3.fromRGB(255, 255, 255)
+                    local cpAlpha = cpCfg.Transparency or 0 -- 0 = solid, 1 = transparan penuh
                     local cpCallback = cpCfg.Callback or function() end
 
                     if ConfigData[cpKey] ~= nil then
@@ -3722,8 +3720,6 @@ function Menghub:Window(GuiConfig)
                         end
                     end
 
-                    local ACCENT = Color3.fromRGB(189, 162, 241)
-
                     local cpFunc = {
                         Value = cpColor,
                         Transparency = cpAlpha,
@@ -3732,9 +3728,9 @@ function Menghub:Window(GuiConfig)
                     local cpOpen = false
                     local cpTween = nil
 
-                    -- Swatch rounded pill-square (CanvasGroup biar sudut UICorner bersih)
+                    -- Swatch kotak tajam ala Obsidian
                     local boxSize = isMobile and 20 or 16
-                    local colorTouchW = isMobile and 28 or 22
+                    local colorTouchW = isMobile and 28 or 20
 
                     local ColorBox = Instance.new("TextButton")
                     ColorBox.Name = string.format("ColorBox_%02d_%s", colorPickerCount, tostring(cpId))
@@ -3746,24 +3742,23 @@ function Menghub:Window(GuiConfig)
                     ColorBox.ZIndex = 28
                     ColorBox.Parent = RightSide
 
-                    local SwatchWrap = Instance.new("CanvasGroup")
+                    local SwatchWrap = Instance.new("Frame")
                     SwatchWrap.Name = "SwatchWrap"
                     SwatchWrap.AnchorPoint = Vector2.new(0.5, 0.5)
                     SwatchWrap.Position = UDim2.new(0.5, 0, 0.5, 0)
                     SwatchWrap.Size = UDim2.new(0, boxSize, 0, boxSize)
-                    SwatchWrap.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+                    SwatchWrap.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
                     SwatchWrap.BorderSizePixel = 0
                     SwatchWrap.ZIndex = 28
                     SwatchWrap.Parent = ColorBox
-                    Instance.new("UICorner", SwatchWrap).CornerRadius = UDim.new(0, 5)
 
                     local cbStroke = Instance.new("UIStroke")
-                    cbStroke.Color = Color3.fromRGB(62, 62, 74)
+                    cbStroke.Color = Color3.fromRGB(15, 15, 15)
                     cbStroke.Thickness = 1
                     cbStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
                     cbStroke.Parent = SwatchWrap
 
-                    MakeCheckerboard(SwatchWrap, 3, 3, Color3.fromRGB(205, 205, 215), Color3.fromRGB(115, 115, 128), 29)
+                    MakeCheckerboard(SwatchWrap, 3, 3, Color3.fromRGB(215, 215, 215), Color3.fromRGB(135, 135, 135), 29)
 
                     local ColorSwatch = Instance.new("Frame")
                     ColorSwatch.Name = "ColorSwatch"
@@ -3773,7 +3768,6 @@ function Menghub:Window(GuiConfig)
                     ColorSwatch.BorderSizePixel = 0
                     ColorSwatch.ZIndex = 30
                     ColorSwatch.Parent = SwatchWrap
-                    Instance.new("UICorner", ColorSwatch).CornerRadius = UDim.new(0, 5)
 
                     -- ScreenGui popup
                     local cpScreenGui = Instance.new("ScreenGui")
@@ -3797,92 +3791,64 @@ function Menghub:Window(GuiConfig)
                     CPBackdrop.Modal = true
                     CPBackdrop.Parent = cpScreenGui
 
-                    -- Dimensi popup horizontal-slider style
-                    local pad = 10
-                    local popW = isMobile and 220 or 214
-                    local headerH = 20
-                    local svH = isMobile and 126 or 122
-                    local barH = isMobile and 14 or 12
-                    local inputH = 24
-                    local popH = pad + headerH + 8 + svH + 10 + barH + 8 + barH + 10 + inputH + pad
+                    -- Dimensi popup ala Obsidian (padat & proporsional)
+                    local pad = 8
+                    local svSize = isMobile and 172 or 192
+                    local barW = isMobile and 16 or 14
+                    local barGap = 6
+                    local titleH = 18
+                    local inputH = 22
+
+                    local popW = pad + svSize + barGap + barW + barGap + barW + pad
+                    local popH = pad + titleH + 6 + svSize + 8 + inputH + pad
 
                     local CPPopup = Instance.new("Frame")
                     CPPopup.Name = "CPPopup"
-                    CPPopup.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+                    CPPopup.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
                     CPPopup.BorderSizePixel = 0
                     CPPopup.Size = UDim2.new(0, popW, 0, popH)
                     CPPopup.ZIndex = 200
                     CPPopup.Visible = false
                     CPPopup.Active = true
                     CPPopup.Parent = cpScreenGui
-                    Instance.new("UICorner", CPPopup).CornerRadius = UDim.new(0, 8)
 
                     local cpPopStroke = Instance.new("UIStroke")
-                    cpPopStroke.Color = Color3.fromRGB(52, 50, 66)
+                    cpPopStroke.Color = Color3.fromRGB(58, 58, 58)
                     cpPopStroke.Thickness = 1
                     cpPopStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
                     cpPopStroke.Parent = CPPopup
 
-                    -- Header: dot aksen + Title + tombol Reset
-                    local header = Instance.new("Frame")
-                    header.BackgroundTransparency = 1
-                    header.Position = UDim2.new(0, pad, 0, pad)
-                    header.Size = UDim2.new(1, -pad * 2, 0, headerH)
-                    header.ZIndex = 201
-                    header.Parent = CPPopup
-
-                    local accentDot = Instance.new("Frame")
-                    accentDot.AnchorPoint = Vector2.new(0, 0.5)
-                    accentDot.Position = UDim2.new(0, 0, 0.5, 0)
-                    accentDot.Size = UDim2.new(0, 6, 0, 6)
-                    accentDot.BackgroundColor3 = ACCENT
-                    accentDot.BorderSizePixel = 0
-                    accentDot.ZIndex = 202
-                    accentDot.Parent = header
-                    Instance.new("UICorner", accentDot).CornerRadius = UDim.new(1, 0)
-
+                    -- Title (kiri atas, monospace)
                     local CPTitle = Instance.new("TextLabel")
                     CPTitle.BackgroundTransparency = 1
-                    CPTitle.Font = Enum.Font.GothamBold
-                    CPTitle.Text = cpCfg.Title or "Color Picker"
-                    CPTitle.TextColor3 = Color3.fromRGB(235, 235, 245)
-                    CPTitle.TextSize = 12
+                    CPTitle.Font = Enum.Font.Code
+                    CPTitle.Text = cpCfg.Title or "color picker"
+                    CPTitle.TextColor3 = Color3.fromRGB(235, 235, 235)
+                    CPTitle.TextSize = 13
                     CPTitle.TextXAlignment = Enum.TextXAlignment.Left
-                    CPTitle.TextTruncate = Enum.TextTruncate.AtEnd
-                    CPTitle.Position = UDim2.new(0, 12, 0, 0)
-                    CPTitle.Size = UDim2.new(1, -56, 1, 0)
-                    CPTitle.ZIndex = 202
-                    CPTitle.Parent = header
+                    CPTitle.Position = UDim2.new(0, pad, 0, pad - 1)
+                    CPTitle.Size = UDim2.new(1, -pad * 2, 0, titleH)
+                    CPTitle.ZIndex = 201
+                    CPTitle.Parent = CPPopup
 
-                    local ResetBtn = Instance.new("TextButton")
-                    ResetBtn.Name = "ResetBtn"
-                    ResetBtn.AnchorPoint = Vector2.new(1, 0.5)
-                    ResetBtn.Position = UDim2.new(1, 0, 0.5, 0)
-                    ResetBtn.Size = UDim2.new(0, 40, 0, 18)
-                    ResetBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 38)
-                    ResetBtn.BorderSizePixel = 0
-                    ResetBtn.AutoButtonColor = false
-                    ResetBtn.Font = Enum.Font.GothamMedium
-                    ResetBtn.Text = "Reset"
-                    ResetBtn.TextSize = 10
-                    ResetBtn.TextColor3 = Color3.fromRGB(185, 182, 200)
-                    ResetBtn.ZIndex = 202
-                    ResetBtn.Parent = header
-                    Instance.new("UICorner", ResetBtn).CornerRadius = UDim.new(0, 4)
+                    local topY = pad + titleH + 6
 
-                    -- SV Picker (lebar penuh di atas, ClipsDescendants = false biar cursor utuh)
-                    local svY = pad + headerH + 8
+                    -- SV Picker (kotak besar)
                     local SVPicker = Instance.new("Frame")
                     SVPicker.Name = "SVPicker"
                     SVPicker.BackgroundColor3 = Color3.fromHSV(0, 1, 1)
                     SVPicker.BorderSizePixel = 0
-                    SVPicker.Position = UDim2.new(0, pad, 0, svY)
-                    SVPicker.Size = UDim2.new(1, -pad * 2, 0, svH)
-                    SVPicker.ClipsDescendants = false
+                    SVPicker.Position = UDim2.new(0, pad, 0, topY)
+                    SVPicker.Size = UDim2.new(0, svSize, 0, svSize)
                     SVPicker.ZIndex = 201
                     SVPicker.Active = true
                     SVPicker.Parent = CPPopup
-                    Instance.new("UICorner", SVPicker).CornerRadius = UDim.new(0, 6)
+
+                    local svBorder = Instance.new("UIStroke")
+                    svBorder.Color = Color3.fromRGB(15, 15, 15)
+                    svBorder.Thickness = 1
+                    svBorder.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+                    svBorder.Parent = SVPicker
 
                     local SVSatLayer = Instance.new("Frame")
                     SVSatLayer.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
@@ -3890,7 +3856,6 @@ function Menghub:Window(GuiConfig)
                     SVSatLayer.Size = UDim2.new(1, 0, 1, 0)
                     SVSatLayer.ZIndex = 202
                     SVSatLayer.Parent = SVPicker
-                    Instance.new("UICorner", SVSatLayer).CornerRadius = UDim.new(0, 6)
                     local satGrad = Instance.new("UIGradient")
                     satGrad.Transparency = NumberSequence.new({
                         NumberSequenceKeypoint.new(0, 0),
@@ -3904,7 +3869,6 @@ function Menghub:Window(GuiConfig)
                     SVValLayer.Size = UDim2.new(1, 0, 1, 0)
                     SVValLayer.ZIndex = 203
                     SVValLayer.Parent = SVPicker
-                    Instance.new("UICorner", SVValLayer).CornerRadius = UDim.new(0, 6)
                     local valGrad = Instance.new("UIGradient")
                     valGrad.Rotation = 90
                     valGrad.Transparency = NumberSequence.new({
@@ -3913,35 +3877,42 @@ function Menghub:Window(GuiConfig)
                     })
                     valGrad.Parent = SVValLayer
 
+                    -- Cursor bulat putih kecil dengan border hitam tipis
                     local SVCursor = Instance.new("Frame")
                     SVCursor.Name = "SVCursor"
-                    SVCursor.BackgroundTransparency = 1
+                    SVCursor.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
                     SVCursor.BorderSizePixel = 0
-                    SVCursor.Size = UDim2.new(0, 10, 0, 10)
+                    SVCursor.Size = UDim2.new(0, 7, 0, 7)
                     SVCursor.AnchorPoint = Vector2.new(0.5, 0.5)
                     SVCursor.Position = UDim2.new(1, 0, 0, 0)
                     SVCursor.ZIndex = 205
                     SVCursor.Parent = SVPicker
                     Instance.new("UICorner", SVCursor).CornerRadius = UDim.new(1, 0)
                     local svCursorStroke = Instance.new("UIStroke")
-                    svCursorStroke.Color = Color3.fromRGB(255, 255, 255)
-                    svCursorStroke.Thickness = 1.8
+                    svCursorStroke.Color = Color3.fromRGB(0, 0, 0)
+                    svCursorStroke.Thickness = 1
                     svCursorStroke.Parent = SVCursor
 
-                    -- Hue Bar (HORIZONTAL di bawah SV box)
-                    local hueY = svY + svH + 10
+                    -- Hue Bar (tengah)
+                    local hueX = pad + svSize + barGap
                     local HueBar = Instance.new("Frame")
                     HueBar.Name = "HueBar"
                     HueBar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
                     HueBar.BorderSizePixel = 0
-                    HueBar.Position = UDim2.new(0, pad, 0, hueY)
-                    HueBar.Size = UDim2.new(1, -pad * 2, 0, barH)
+                    HueBar.Position = UDim2.new(0, hueX, 0, topY)
+                    HueBar.Size = UDim2.new(0, barW, 0, svSize)
                     HueBar.ZIndex = 201
                     HueBar.Active = true
                     HueBar.Parent = CPPopup
-                    Instance.new("UICorner", HueBar).CornerRadius = UDim.new(1, 0)
+
+                    local hueBorder = Instance.new("UIStroke")
+                    hueBorder.Color = Color3.fromRGB(15, 15, 15)
+                    hueBorder.Thickness = 1
+                    hueBorder.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+                    hueBorder.Parent = HueBar
 
                     local hueGrad = Instance.new("UIGradient")
+                    hueGrad.Rotation = 90
                     hueGrad.Color = ColorSequence.new({
                         ColorSequenceKeypoint.new(0/6, Color3.fromHSV(0/6, 1, 1)),
                         ColorSequenceKeypoint.new(1/6, Color3.fromHSV(1/6, 1, 1)),
@@ -3958,48 +3929,44 @@ function Menghub:Window(GuiConfig)
                     HueCursor.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
                     HueCursor.BorderSizePixel = 0
                     HueCursor.AnchorPoint = Vector2.new(0.5, 0.5)
-                    HueCursor.Size = UDim2.new(0, barH + 2, 0, barH + 2)
-                    HueCursor.Position = UDim2.new(0, 0, 0.5, 0)
+                    HueCursor.Size = UDim2.new(1, 2, 0, 2)
+                    HueCursor.Position = UDim2.new(0.5, 0, 0, 0)
                     HueCursor.ZIndex = 205
                     HueCursor.Parent = HueBar
-                    Instance.new("UICorner", HueCursor).CornerRadius = UDim.new(1, 0)
                     local hcStroke = Instance.new("UIStroke")
-                    hcStroke.Color = Color3.fromRGB(18, 18, 22)
-                    hcStroke.Thickness = 1.5
+                    hcStroke.Color = Color3.fromRGB(0, 0, 0)
+                    hcStroke.Thickness = 1
                     hcStroke.Parent = HueCursor
 
-                    -- Alpha / Transparency Bar (CanvasGroup buat clip checkerboard, cursor di luar biar utuh)
-                    local alphaY = hueY + barH + 8
+                    -- Transparency / Alpha Bar (kanan)
+                    local alphaX = hueX + barW + barGap
                     local AlphaBar = Instance.new("Frame")
                     AlphaBar.Name = "AlphaBar"
-                    AlphaBar.BackgroundTransparency = 1
+                    AlphaBar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
                     AlphaBar.BorderSizePixel = 0
-                    AlphaBar.Position = UDim2.new(0, pad, 0, alphaY)
-                    AlphaBar.Size = UDim2.new(1, -pad * 2, 0, barH)
-                    AlphaBar.ClipsDescendants = false
+                    AlphaBar.Position = UDim2.new(0, alphaX, 0, topY)
+                    AlphaBar.Size = UDim2.new(0, barW, 0, svSize)
                     AlphaBar.ZIndex = 201
                     AlphaBar.Active = true
                     AlphaBar.Parent = CPPopup
 
-                    local AlphaClip = Instance.new("CanvasGroup")
-                    AlphaClip.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-                    AlphaClip.BorderSizePixel = 0
-                    AlphaClip.Size = UDim2.new(1, 0, 1, 0)
-                    AlphaClip.ZIndex = 201
-                    AlphaClip.Parent = AlphaBar
-                    Instance.new("UICorner", AlphaClip).CornerRadius = UDim.new(1, 0)
+                    local alphaBorder = Instance.new("UIStroke")
+                    alphaBorder.Color = Color3.fromRGB(15, 15, 15)
+                    alphaBorder.Thickness = 1
+                    alphaBorder.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+                    alphaBorder.Parent = AlphaBar
 
-                    MakeCheckerboard(AlphaClip, 22, 2, Color3.fromRGB(210, 210, 220), Color3.fromRGB(115, 115, 128), 201)
+                    MakeCheckerboard(AlphaBar, 3, 28, Color3.fromRGB(215, 215, 215), Color3.fromRGB(125, 125, 125), 201)
 
                     local AlphaOverlay = Instance.new("Frame")
                     AlphaOverlay.BackgroundColor3 = cpColor
                     AlphaOverlay.BorderSizePixel = 0
                     AlphaOverlay.Size = UDim2.new(1, 0, 1, 0)
                     AlphaOverlay.ZIndex = 202
-                    AlphaOverlay.Parent = AlphaClip
-                    Instance.new("UICorner", AlphaOverlay).CornerRadius = UDim.new(1, 0)
+                    AlphaOverlay.Parent = AlphaBar
 
                     local alphaGrad = Instance.new("UIGradient")
+                    alphaGrad.Rotation = 90
                     alphaGrad.Transparency = NumberSequence.new({
                         NumberSequenceKeypoint.new(0, 0),
                         NumberSequenceKeypoint.new(1, 1),
@@ -4011,63 +3978,40 @@ function Menghub:Window(GuiConfig)
                     AlphaCursor.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
                     AlphaCursor.BorderSizePixel = 0
                     AlphaCursor.AnchorPoint = Vector2.new(0.5, 0.5)
-                    AlphaCursor.Size = UDim2.new(0, barH + 2, 0, barH + 2)
-                    AlphaCursor.Position = UDim2.new(cpAlpha, 0, 0.5, 0)
+                    AlphaCursor.Size = UDim2.new(1, 2, 0, 2)
+                    AlphaCursor.Position = UDim2.new(0.5, 0, cpAlpha, 0)
                     AlphaCursor.ZIndex = 205
                     AlphaCursor.Parent = AlphaBar
-                    Instance.new("UICorner", AlphaCursor).CornerRadius = UDim.new(1, 0)
                     local acStroke = Instance.new("UIStroke")
-                    acStroke.Color = Color3.fromRGB(18, 18, 22)
-                    acStroke.Thickness = 1.5
+                    acStroke.Color = Color3.fromRGB(0, 0, 0)
+                    acStroke.Thickness = 1
                     acStroke.Parent = AlphaCursor
 
-                    -- Bottom Row: Live preview bulat (CanvasGroup) + #hex + r, g, b
-                    local inputY = alphaY + barH + 10
-                    local PreviewWrap = Instance.new("CanvasGroup")
-                    PreviewWrap.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
-                    PreviewWrap.BorderSizePixel = 0
-                    PreviewWrap.Position = UDim2.new(0, pad, 0, inputY)
-                    PreviewWrap.Size = UDim2.new(0, inputH, 0, inputH)
-                    PreviewWrap.ZIndex = 201
-                    PreviewWrap.Parent = CPPopup
-                    Instance.new("UICorner", PreviewWrap).CornerRadius = UDim.new(1, 0)
-
-                    MakeCheckerboard(PreviewWrap, 3, 3, Color3.fromRGB(205, 205, 215), Color3.fromRGB(115, 115, 128), 201)
-
-                    local PreviewDot = Instance.new("Frame")
-                    PreviewDot.Size = UDim2.new(1, 0, 1, 0)
-                    PreviewDot.BackgroundColor3 = cpColor
-                    PreviewDot.BackgroundTransparency = cpAlpha
-                    PreviewDot.BorderSizePixel = 0
-                    PreviewDot.ZIndex = 202
-                    PreviewDot.Parent = PreviewWrap
-                    Instance.new("UICorner", PreviewDot).CornerRadius = UDim.new(1, 0)
-
-                    local remW = popW - pad * 2 - inputH - 6
-                    local hexW = math.floor((remW - 6) * 0.44)
-                    local rgbW = remW - 6 - hexW
-                    local startX = pad + inputH + 6
+                    -- Bottom Row: 2 kotak input sejajar (#hex | r, g, b)
+                    local inputY = topY + svSize + 8
+                    local totalInputW = popW - pad * 2
+                    local hexW = math.floor((totalInputW - 6) * 0.48)
+                    local rgbW = totalInputW - 6 - hexW
 
                     local function MakeBox(x, w, defaultText)
                         local f = Instance.new("Frame")
-                        f.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
+                        f.BackgroundColor3 = Color3.fromRGB(38, 38, 38)
                         f.BorderSizePixel = 0
                         f.Position = UDim2.new(0, x, 0, inputY)
                         f.Size = UDim2.new(0, w, 0, inputH)
                         f.ZIndex = 201
                         f.Parent = CPPopup
-                        Instance.new("UICorner", f).CornerRadius = UDim.new(0, 5)
 
                         local st = Instance.new("UIStroke")
-                        st.Color = Color3.fromRGB(48, 46, 60)
+                        st.Color = Color3.fromRGB(58, 58, 58)
                         st.Thickness = 1
                         st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
                         st.Parent = f
 
                         local tb = Instance.new("TextBox")
                         tb.Font = Enum.Font.Code
-                        tb.TextSize = 11
-                        tb.TextColor3 = Color3.fromRGB(232, 230, 242)
+                        tb.TextSize = 12
+                        tb.TextColor3 = Color3.fromRGB(230, 230, 230)
                         tb.BackgroundTransparency = 1
                         tb.Text = defaultText
                         tb.TextXAlignment = Enum.TextXAlignment.Center
@@ -4078,21 +4022,21 @@ function Menghub:Window(GuiConfig)
                         tb.Parent = f
 
                         tb.Focused:Connect(function()
-                            TweenService:Create(st, TweenInfo.new(0.12), { Color = ACCENT }):Play()
+                            TweenService:Create(st, TweenInfo.new(0.1), { Color = GuiConfig.Color }):Play()
                         end)
                         tb.FocusLost:Connect(function()
-                            TweenService:Create(st, TweenInfo.new(0.12), { Color = Color3.fromRGB(48, 46, 60) }):Play()
+                            TweenService:Create(st, TweenInfo.new(0.1), { Color = Color3.fromRGB(58, 58, 58) }):Play()
                         end)
                         return tb
                     end
 
-                    local HexBox = MakeBox(startX, hexW, "#ffffff")
-                    local RgbBox = MakeBox(startX + hexW + 6, rgbW, "255, 255, 255")
+                    local HexBox = MakeBox(pad, hexW, "#ffffff")
+                    local RgbBox = MakeBox(pad + hexW + 6, rgbW, "255, 255, 255")
 
                     local currentH, currentS, currentV = Color3.toHSV(cpColor)
 
                     local function ColorToHex(c)
-                        return string.format("#%02X%02X%02X",
+                        return string.format("#%02x%02x%02x",
                             math.floor(c.R * 255 + 0.5),
                             math.floor(c.G * 255 + 0.5),
                             math.floor(c.B * 255 + 0.5))
@@ -4110,8 +4054,6 @@ function Menghub:Window(GuiConfig)
                         if alpha ~= nil then cpAlpha = math.clamp(alpha, 0, 1) end
                         ColorSwatch.BackgroundColor3 = col
                         ColorSwatch.BackgroundTransparency = cpAlpha
-                        PreviewDot.BackgroundColor3 = col
-                        PreviewDot.BackgroundTransparency = cpAlpha
                         AlphaOverlay.BackgroundColor3 = col
                         HexBox.Text = ColorToHex(col)
                         RgbBox.Text = ColorToRGBStr(col)
@@ -4125,18 +4067,12 @@ function Menghub:Window(GuiConfig)
                         local col = Color3.fromHSV(currentH, currentS, currentV)
                         SVPicker.BackgroundColor3 = Color3.fromHSV(currentH, 1, 1)
                         SVCursor.Position = UDim2.new(currentS, 0, 1 - currentV, 0)
-                        HueCursor.Position = UDim2.new(currentH, 0, 0.5, 0)
-                        AlphaCursor.Position = UDim2.new(cpAlpha, 0, 0.5, 0)
+                        HueCursor.Position = UDim2.new(0.5, 0, currentH, 0)
+                        AlphaCursor.Position = UDim2.new(0.5, 0, cpAlpha, 0)
                         ApplyColor(col, cpAlpha)
                     end
 
                     UpdateFromHSV()
-
-                    ResetBtn.Activated:Connect(function()
-                        cpAlpha = defaultAlpha
-                        currentH, currentS, currentV = Color3.toHSV(defaultColor)
-                        UpdateFromHSV()
-                    end)
 
                     local function UpdatePopupPosition()
                         local vp = workspace.CurrentCamera.ViewportSize
@@ -4148,8 +4084,8 @@ function Menghub:Window(GuiConfig)
                         local abs = ColorBox.AbsolutePosition + inset
                         local absSize = ColorBox.AbsoluteSize
                         local px = abs.X + absSize.X - popW
-                        local py = abs.Y + absSize.Y + 6
-                        if py + popH > vp.Y - 10 then py = abs.Y - popH - 6 end
+                        local py = abs.Y + absSize.Y + 4
+                        if py + popH > vp.Y - 10 then py = abs.Y - popH - 4 end
                         CPPopup.Position = UDim2.new(0, math.floor(math.clamp(px, 8, vp.X - popW - 8)), 0, math.floor(math.clamp(py, 8, vp.Y - popH - 8)))
                     end
 
@@ -4161,11 +4097,11 @@ function Menghub:Window(GuiConfig)
                         UpdateFromHSV()
                     end
                     local function UpdateHue(pos)
-                        currentH = math.clamp((pos.X - HueBar.AbsolutePosition.X) / math.max(HueBar.AbsoluteSize.X, 1), 0, 1)
+                        currentH = math.clamp((pos.Y - HueBar.AbsolutePosition.Y) / math.max(HueBar.AbsoluteSize.Y, 1), 0, 1)
                         UpdateFromHSV()
                     end
                     local function UpdateAlpha(pos)
-                        cpAlpha = math.clamp((pos.X - AlphaBar.AbsolutePosition.X) / math.max(AlphaBar.AbsoluteSize.X, 1), 0, 1)
+                        cpAlpha = math.clamp((pos.Y - AlphaBar.AbsolutePosition.Y) / math.max(AlphaBar.AbsoluteSize.Y, 1), 0, 1)
                         UpdateFromHSV()
                     end
 
@@ -4245,14 +4181,8 @@ function Menghub:Window(GuiConfig)
                         if cpTween then cpTween:Cancel() end
                         if open then
                             UpdatePopupPosition()
-                            local targetPos = CPPopup.Position
                             CPBackdrop.Visible = true
                             CPPopup.Visible = true
-                            CPPopup.Position = targetPos + UDim2.new(0, 0, 0, 6)
-                            cpTween = TweenService:Create(CPPopup, TweenInfo.new(0.14, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-                                Position = targetPos
-                            })
-                            cpTween:Play()
                         else
                             CPPopup.Visible = false
                             CPBackdrop.Visible = false
