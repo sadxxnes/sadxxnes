@@ -1167,119 +1167,67 @@ function Menghub:Window(GuiConfig)
     LayersPageLayout.EasingDirection = Enum.EasingDirection.InOut
     LayersPageLayout.EasingStyle = Enum.EasingStyle.Quad
 
-    local EYE_ICON_URL = "rbxthumb://type=Asset&id=133178224707634&w=150&h=150"
-    local DISCORD_INVITE = tostring(GuiConfig.FooterText or "discord.gg/menghub")
-    local DISCORD_URL = tostring(GuiConfig.FooterLink or "https://discord.gg/menghub")
-
-    local isDisplayNameHidden = true -- default ter-hide
-    local rawDisplayName = tostring(LocalPlayer.DisplayName or LocalPlayer.Name or "Player")
-
-    local function MaskDisplayName(name)
-        name = tostring(name or "")
-        if #name <= 2 then return string.rep("*", #name) end
-        return string.sub(name, 1, 2) .. string.rep("*", math.min(#name - 2, 5))
-    end
-
     local PlayerFooter = Instance.new("Frame")
     PlayerFooter.Name = "PlayerFooter"
     PlayerFooter.AnchorPoint = Vector2.new(0, 1)
-    PlayerFooter.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    PlayerFooter.BackgroundTransparency = 0.96
+    PlayerFooter.BackgroundTransparency = 1
     PlayerFooter.BorderSizePixel = 0
-    PlayerFooter.Position = UDim2.new(0, 0, 1, -2)
-    PlayerFooter.Size = UDim2.new(1, 0, 0, 38)
-    PlayerFooter.ZIndex = 100
+    PlayerFooter.Position = UDim2.new(0, 3, 1, -3)
+    PlayerFooter.Size = UDim2.new(1, -6, 0, 36)
     PlayerFooter.Parent = LayersTab
-    Instance.new("UICorner", PlayerFooter).CornerRadius = UDim.new(0, 6)
+    PlayerFooter.ZIndex = 100
 
     local PlayerAvatar = Instance.new("ImageLabel")
     PlayerAvatar.Name = "PlayerAvatar"
-    PlayerAvatar.AnchorPoint = Vector2.new(0, 0.5)
-    PlayerAvatar.Position = UDim2.new(0, 5, 0.5, 0)
-    PlayerAvatar.Size = UDim2.new(0, 24, 0, 24)
-    PlayerAvatar.BackgroundColor3 = Color3.fromRGB(36, 36, 44)
+    PlayerAvatar.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    PlayerAvatar.BackgroundTransparency = 0.2
     PlayerAvatar.BorderSizePixel = 0
-    PlayerAvatar.Image = "rbxthumb://type=AvatarHeadShot&id=" .. LocalPlayer.UserId .. "&w=150&h=150"
-    PlayerAvatar.ZIndex = 102
+    PlayerAvatar.AnchorPoint = Vector2.new(0, 0.5)
+    PlayerAvatar.Position = UDim2.new(0, 0, 0.5, 2)
+    PlayerAvatar.Size = UDim2.new(0, 26, 0, 26)
+    PlayerAvatar.Image = "rbxthumb://type=AvatarHeadShot&id=" .. game.Players.LocalPlayer.UserId .. "&w=150&h=150"
     PlayerAvatar.Parent = PlayerFooter
-    Instance.new("UICorner", PlayerAvatar).CornerRadius = UDim.new(1, 0)
 
-    local AvatarStroke = Instance.new("UIStroke", PlayerAvatar)
-    AvatarStroke.Color = GuiConfig.Color or Color3.fromRGB(189, 162, 241)
-    AvatarStroke.Thickness = 1
-    AvatarStroke.Transparency = 0.45
+    local AvatarCorner = Instance.new("UICorner")
+    AvatarCorner.CornerRadius = UDim.new(1, 0)
+    AvatarCorner.Parent = PlayerAvatar
 
-    local PlayerName = Instance.new("TextLabel")
+    local AvatarStroke = Instance.new("UIStroke")
+    AvatarStroke.Color = GuiConfig.Color
+    AvatarStroke.Thickness = 1.2
+    AvatarStroke.Transparency = 0.5
+    AvatarStroke.Parent = PlayerAvatar
+
+    local PlayerName = Instance.new("TextButton")
     PlayerName.Name = "PlayerName"
     PlayerName.Font = Enum.Font.GothamBold
-    PlayerName.Text = MaskDisplayName(rawDisplayName)
-    PlayerName.TextColor3 = Color3.fromRGB(235, 235, 245)
+    PlayerName.Text = "discord.gg/menghub"
+    PlayerName.TextColor3 = Color3.fromRGB(150, 150, 165)
     PlayerName.TextSize = 11
     PlayerName.TextXAlignment = Enum.TextXAlignment.Left
-    PlayerName.TextTruncate = Enum.TextTruncate.AtEnd
     PlayerName.BackgroundTransparency = 1
-    PlayerName.Position = UDim2.new(0, 34, 0, 5)
-    PlayerName.Size = UDim2.new(1, -54, 0, 14)
-    PlayerName.ZIndex = 102
+    PlayerName.AutoButtonColor = false
+    PlayerName.Position = UDim2.new(0, 38, 0, 0)
+    PlayerName.Size = UDim2.new(1, -38, 1, 0)
+    PlayerName.TextTruncate = Enum.TextTruncate.AtEnd
     PlayerName.Parent = PlayerFooter
 
-    local FooterDiscordBtn = Instance.new("TextButton")
-    FooterDiscordBtn.Name = "FooterDiscordBtn"
-    FooterDiscordBtn.Font = Enum.Font.GothamMedium
-    FooterDiscordBtn.Text = DISCORD_INVITE
-    FooterDiscordBtn.TextColor3 = Color3.fromRGB(145, 145, 162)
-    FooterDiscordBtn.TextSize = 9
-    FooterDiscordBtn.TextXAlignment = Enum.TextXAlignment.Left
-    FooterDiscordBtn.TextTruncate = Enum.TextTruncate.AtEnd
-    FooterDiscordBtn.BackgroundTransparency = 1
-    FooterDiscordBtn.AutoButtonColor = false
-    FooterDiscordBtn.Position = UDim2.new(0, 34, 0, 19)
-    FooterDiscordBtn.Size = UDim2.new(1, -54, 0, 13)
-    FooterDiscordBtn.ZIndex = 103
-    FooterDiscordBtn.Parent = PlayerFooter
-
-    local HideNameBtn = Instance.new("ImageButton")
-    HideNameBtn.Name = "HideNameBtn"
-    HideNameBtn.AnchorPoint = Vector2.new(1, 0.5)
-    HideNameBtn.Position = UDim2.new(1, -5, 0.5, 0)
-    HideNameBtn.Size = UDim2.new(0, 14, 0, 14)
-    HideNameBtn.BackgroundTransparency = 1
-    HideNameBtn.Image = EYE_ICON_URL
-    HideNameBtn.ImageColor3 = Color3.fromRGB(165, 165, 180)
-    HideNameBtn.ScaleType = Enum.ScaleType.Fit
-    HideNameBtn.ZIndex = 105
-    HideNameBtn.Parent = PlayerFooter
-
-    local function UpdateFooter()
-        local accent = GuiConfig.Color or Color3.fromRGB(189, 162, 241)
-        PlayerName.Text = isDisplayNameHidden and MaskDisplayName(rawDisplayName) or rawDisplayName
-        HideNameBtn.ImageColor3 = isDisplayNameHidden and accent or Color3.fromRGB(165, 165, 180)
-        HideNameBtn.ImageTransparency = isDisplayNameHidden and 0 or 0.3
-    end
-
-    HideNameBtn.MouseButton1Click:Connect(function()
-        isDisplayNameHidden = not isDisplayNameHidden
-        UpdateFooter()
+    PlayerName.MouseEnter:Connect(function()
+        TweenService:Create(PlayerName, TweenInfo.new(0.12), { TextColor3 = Color3.fromRGB(29, 161, 242) }):Play()
     end)
-
-    FooterDiscordBtn.MouseButton1Click:Connect(function()
+    PlayerName.MouseLeave:Connect(function()
+        TweenService:Create(PlayerName, TweenInfo.new(0.12), { TextColor3 = Color3.fromRGB(150, 150, 165) }):Play()
+    end)
+    PlayerName.MouseButton1Click:Connect(function()
         local ok = pcall(function()
-            if setclipboard then
-                setclipboard(DISCORD_URL)
-            else
-                error("no setclipboard")
-            end
+            setclipboard("https://discord.gg/menghub")
         end)
-        FooterDiscordBtn.Text = ok and "Copied!" or DISCORD_INVITE
-        notif(ok and "Discord invite copied!" or DISCORD_URL, 2)
-        task.delay(1.2, function()
-            if FooterDiscordBtn and FooterDiscordBtn.Parent then
-                FooterDiscordBtn.Text = DISCORD_INVITE
-            end
-        end)
+        if ok then
+            notif("Discord invite copied!", 2)
+        else
+            notif("discord.gg/menghub", 3)
+        end
     end)
-
-    UpdateFooter()
 
     local ScrollTab = Instance.new("ScrollingFrame");
     local UIListLayout = Instance.new("UIListLayout");
